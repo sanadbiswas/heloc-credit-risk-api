@@ -1,5 +1,5 @@
 from sklearn.datasets import fetch_openml
-data = fetch_openml(data_id = 45554, as_frame = True)
+data = fetch_openml(data_id = 45553, as_frame = True)
 df = data.frame
 print(df.shape)
 print(df.head())
