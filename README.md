@@ -1,5 +1,7 @@
 # HELOC Credit-Risk API
 
+[![CI](https://github.com/sanadbiswas/heloc-credit-risk-api/actions/workflows/ci.yml/badge.svg)](https://github.com/sanadbiswas/heloc-credit-risk-api/actions/workflows/ci.yml)
+
 A service that scores one applicant for a home equity line of credit. It returns
 the risk of default, a decision, and the main reasons for the risk.
 
