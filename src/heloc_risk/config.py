@@ -10,6 +10,9 @@ N_SPLITS = 5
 N_PERMUTATIONS = 200
 ALPHA = 0.10
 
+TRACKING_URI = "sqlite:///mlflow.db"
+EXPERIMENT_NAME = "heloc-model-comparison"
+
 SPECIAL_CODES = [-7, -8, -9]
 CAT_FEATURES = []
 

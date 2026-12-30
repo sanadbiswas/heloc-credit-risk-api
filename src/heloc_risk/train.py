@@ -2,6 +2,7 @@
 
 import logging
 
+import mlflow
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedKFold, cross_validate
@@ -9,7 +10,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from xgboost import XGBClassifier
 
-from heloc_risk.config import N_SPLITS, RANDOM_STATE
+from heloc_risk.config import EXPERIMENT_NAME, N_SPLITS, RANDOM_STATE, TRACKING_URI
 from heloc_risk.data import load_data, split_data
 from heloc_risk.feature_selection import SignificantFeatureSelector
 from heloc_risk.preprocess import DataDictionaryCleaner
@@ -45,14 +46,30 @@ def build_xgboost(select_features: bool = False) -> Pipeline:
     return Pipeline(steps)
 
 
-def count_features(model: Pipeline) -> int:
-    """Return how many columns reach the classifier of a fitted pipeline."""
-    return model.named_steps["classifier"].n_features_in_
+def get_logged_params(model: Pipeline) -> dict[str, object]:
+    """Return the settings worth recording: the steps and the classifier's parameters."""
+    classifier_params = model.named_steps["classifier"].get_params()
+    params = {k: v for k, v in classifier_params.items() if v is not None}
+    params["steps"] = " > ".join(model.named_steps)
+    if "selector" in model.named_steps:
+        selector = model.named_steps["selector"]
+        params["selector_alpha"] = selector.alpha
+        params["selector_n_permutations"] = selector.n_permutations
+    return params
+
+
+def count_features(fitted_models: list[Pipeline]) -> str:
+    """Return how many features the classifier received, as a range if folds differ."""
+    counts = [m.named_steps["classifier"].n_features_in_ for m in fitted_models]
+    low, high = min(counts), max(counts)
+    return str(low) if low == high else f"{low}-{high}"
 
 
 def main() -> None:
     """Load the data, then score each model with the same folds."""
     logging.basicConfig(level=logging.INFO, format="%(message)s")
+    mlflow.set_tracking_uri(TRACKING_URI)
+    mlflow.set_experiment(EXPERIMENT_NAME)
 
     X, y = load_data()
     X_train, _, y_train, _ = split_data(X, y)
@@ -64,21 +81,22 @@ def main() -> None:
     }
     cv = StratifiedKFold(n_splits=N_SPLITS, shuffle=True, random_state=RANDOM_STATE)
     for name, model in models.items():
-        results = cross_validate(
-            model,
-            X_train,
-            y_train,
-            cv=cv,
-            scoring="roc_auc",
-            n_jobs=-1,
-            return_estimator=True,
-        )
-        scores = results["test_score"]
-        counts = [count_features(fitted) for fitted in results["estimator"]]
-        if min(counts) == max(counts):
-            n_features = str(counts[0])
-        else:
-            n_features = f"{min(counts)}-{max(counts)}"
+        with mlflow.start_run(run_name=name):
+            results = cross_validate(
+                model,
+                X_train,
+                y_train,
+                cv=cv,
+                scoring="roc_auc",
+                return_estimator=True,
+                n_jobs=-1,
+            )
+            scores = results["test_score"]
+            n_features = count_features(results["estimator"])
+            mlflow.log_params(get_logged_params(model) | {"n_features": n_features})
+            mlflow.log_metrics(
+                {"cv_auc_mean": scores.mean(), "cv_auc_std": scores.std()}
+            )
         logger.info(
             "%s (%s features): mean %d-fold CV AUC %.4f (std %.4f)",
             name,
