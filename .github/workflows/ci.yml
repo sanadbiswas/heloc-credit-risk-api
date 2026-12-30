@@ -1,0 +1,44 @@
+# The name that GitHub shows in the Actions tab.
+name: CI
+
+# When to run: on every push to main, and on every pull request.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# The job only reads the code, so it gets no permission to change the repository.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # A new, empty Linux machine, deleted after the job.
+    runs-on: ubuntu-latest
+    steps:
+      # Copy the repository to the machine.
+      - uses: actions/checkout@v7
+
+      # Install the same Python version that we develop with. Keep the downloaded
+      # libraries between runs, so the next run is faster.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install the libraries and our package
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m pip install -e .
+
+      # Each step stops the job if it finds a problem.
+      - name: Check the code for mistakes
+        run: python -m ruff check .
+
+      # --check only reports. It does not change any file.
+      - name: Check the formatting
+        run: python -m ruff format --check .
+
+      - name: Run the tests
+        run: python -m pytest
