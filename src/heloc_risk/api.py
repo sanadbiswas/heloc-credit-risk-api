@@ -10,6 +10,7 @@ from fastapi import FastAPI
 from sklearn.pipeline import Pipeline
 
 from heloc_risk.config import MODEL_PATH, POLICY_PATH
+from heloc_risk.explain import top_reasons
 from heloc_risk.schemas import Applicant, Decision
 
 app = FastAPI(title="HELOC Credit-Risk API", version="0.1.0")
@@ -36,10 +37,16 @@ def health() -> dict[str, str]:
 
 @app.post("/predict")
 def predict(applicant: Applicant) -> Decision:
-    """Score one applicant."""
+    """Score one applicant and explain the score."""
     cutoff = load_cutoff()
     if applicant.has_no_record():
-        return Decision(decision="manual_review", risk=None, cutoff=cutoff)
+        return Decision(
+            decision="manual_review",
+            risk=None,
+            cutoff=cutoff,
+            reasons=["No credit-bureau record"],
+        )
+    model = load_model()
     row = pd.DataFrame([applicant.model_dump()])
-    risk = float(load_model().predict_proba(row)[0, 1])
-    return Decision.from_risk(risk, cutoff)
+    risk = float(model.predict_proba(row)[0, 1])
+    return Decision.from_risk(risk, cutoff, top_reasons(model, row))

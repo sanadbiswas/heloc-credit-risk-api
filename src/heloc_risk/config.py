@@ -28,6 +28,9 @@ N_BOOTSTRAP = 2000
 MODEL_PATH = "models/heloc_model.joblib"
 TEST_METRICS_PATH = "reports/test_metrics.json"
 
+
+MAX_REASONS = 4
+
 DEFAULT_XGB_PARAMS = {"n_estimators": 300, "max_depth": 3, "learning_rate": 0.05}
 
 

@@ -60,9 +60,12 @@ class Decision(BaseModel):
     decision: Literal["approve", "decline", "manual_review"]
     risk: float | None = Field(description="Predicted probability of default")
     cutoff: float
+    reasons: list[str] = Field(description="What raised the risk most, strongest first")
 
     @classmethod
-    def from_risk(cls, risk: float, cutoff: float) -> Self:
+    def from_risk(cls, risk: float, cutoff: float, reasons: list[str]) -> Self:
         """Turn a risk into a decision."""
         decision = "approve" if risk <= cutoff else "decline"
-        return cls(decision=decision, risk=round(risk, 4), cutoff=cutoff)
+        return cls(
+            decision=decision, risk=round(risk, 4), cutoff=cutoff, reasons=reasons
+        )
