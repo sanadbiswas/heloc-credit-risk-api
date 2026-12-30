@@ -5,6 +5,7 @@ TARGET = "RiskPerformance"
 BAD_LABEL = "Bad"
 RANDOM_STATE = 42
 TEST_SIZE = 0.2
+N_SPLITS = 5
 
 SPECIAL_CODES = [-7, -8, -9]
 CAT_FEATURES = []
