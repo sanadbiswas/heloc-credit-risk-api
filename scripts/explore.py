@@ -1,18 +1,12 @@
 """Data exploration behind the choices in config.py."""
 
 import pandas as pd
-from sklearn.datasets import fetch_openml
-from sklearn.model_selection import train_test_split
 
-from config import BAD_LABEL, DATA_ID, RANDOM_STATE, SPECIAL_CODES, TARGET, TEST_SIZE
+from heloc_risk.config import SPECIAL_CODES
+from heloc_risk.data import load_data, split_data
 
-df = fetch_openml(data_id=DATA_ID, as_frame=True).frame
-X = df.drop(columns=TARGET).astype(float)
-y = (df[TARGET] == BAD_LABEL).astype(int)
-
-X_train, _, y_train, _ = train_test_split(
-    X, y, test_size=TEST_SIZE, stratify=y, random_state=RANDOM_STATE
-)
+X, y = load_data()
+X_train, _, y_train, _ = split_data(X, y)
 
 # 1. How often does each special code appear?
 code_counts = pd.DataFrame(
