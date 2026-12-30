@@ -1,3 +1,4 @@
 pandas
 scikit-learn
 xgboost
+xgb-feature-significance @ git+https://github.com/sanadbiswas/xgboost-feature-significance.git
