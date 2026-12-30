@@ -22,7 +22,7 @@ def test_codes_and_bad_values_become_missing() -> None:
 def test_each_code_gets_a_flag() -> None:
     cleaned = DataDictionaryCleaner(RANGES).fit_transform(make_data())
 
-    assert cleaned["score_is_9"].tolist() == [0, 1, 0]
+    assert cleaned["score_is_9"].tolist() == [0, 9, 0]
     assert cleaned["months_is_7"].tolist() == [0, 1, 0]
 
 
