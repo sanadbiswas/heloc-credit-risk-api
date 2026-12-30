@@ -1,7 +1,9 @@
-pandas
-scikit-learn
-xgboost
-xgb-feature-significance @ git+https://github.com/sanadbiswas/xgboost-feature-significance.git
-mlflow
-optuna
-matplotlib
+pandas==3.1.2
+scikit-learn==1.10.0
+xgboost==3.5.0
+xgb-feature-significance @ git+https://github.com/sanadbiswas/xgboost-feature-significance.git@3816be7b45391c6355951b7fe1e6d90bf2b59d91
+mlflow==3.19.0
+optuna==5.1.0
+matplotlib==3.11.2
+fastapi==0.170.3
+uvicorn==0.58.0
