@@ -13,6 +13,15 @@ ALPHA = 0.10
 TRACKING_URI = "sqlite:///mlflow.db"
 EXPERIMENT_NAME = "heloc-model-comparison"
 
+TUNING_EXPERIMENT_NAME = "heloc-xgboost-tuning"
+
+N_TRIALS = 50
+CACHE_DIR = ".cache"
+BEST_PARAMS_PATH = "reports/best_params.json"
+
+DEFAULT_XGB_PARAMS = {"n_estimators": 300, "max_depth": 3, "learning_rate": 0.05}
+
+
 SPECIAL_CODES = [-7, -8, -9]
 CAT_FEATURES = []
 

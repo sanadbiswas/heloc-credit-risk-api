@@ -10,7 +10,13 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from xgboost import XGBClassifier
 
-from heloc_risk.config import EXPERIMENT_NAME, N_SPLITS, RANDOM_STATE, TRACKING_URI
+from heloc_risk.config import (
+    DEFAULT_XGB_PARAMS,
+    EXPERIMENT_NAME,
+    N_SPLITS,
+    RANDOM_STATE,
+    TRACKING_URI,
+)
 from heloc_risk.data import load_data, split_data
 from heloc_risk.feature_selection import SignificantFeatureSelector
 from heloc_risk.preprocess import DataDictionaryCleaner
@@ -30,20 +36,28 @@ def build_logistic() -> Pipeline:
     )
 
 
-def build_xgboost(select_features: bool = False) -> Pipeline:
-    """Build the XGBoost pipeline: cleaner, optional feature selection, XGBoost."""
+def build_xgboost(
+    params: dict[str, float] | None = None,
+    select_features: bool = False,
+    cache_dir: str | None = None,
+) -> Pipeline:
+    """Build the XGBoost pipeline: cleaner, optional feature selection, XGBoost.
+
+    Args:
+        params: XGBoost settings. The defaults in config.py are used when None.
+        select_features: Add the permutation-test selector.
+        cache_dir: Folder for saved results of the steps before XGBoost.
+    """
     steps = [("cleaner", DataDictionaryCleaner())]
     if select_features:
         steps.append(("selector", SignificantFeatureSelector()))
     classifier = XGBClassifier(
-        n_estimators=300,
-        max_depth=3,
-        learning_rate=0.05,
+        **(params or DEFAULT_XGB_PARAMS),
         enable_categorical=True,
         random_state=RANDOM_STATE,
     )
     steps.append(("classifier", classifier))
-    return Pipeline(steps)
+    return Pipeline(steps, memory=cache_dir)
 
 
 def get_logged_params(model: Pipeline) -> dict[str, object]:
