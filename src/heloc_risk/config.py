@@ -19,6 +19,12 @@ N_TRIALS = 50
 CACHE_DIR = ".cache"
 BEST_PARAMS_PATH = "reports/best_params.json"
 
+APPROVAL_RATE = 0.50
+N_BINS = 10
+POLICY_PATH = "reports/policy.json"
+CALIBRATION_PLOT_PATH = "reports/calibration.png"
+
+
 DEFAULT_XGB_PARAMS = {"n_estimators": 300, "max_depth": 3, "learning_rate": 0.05}
 
 
