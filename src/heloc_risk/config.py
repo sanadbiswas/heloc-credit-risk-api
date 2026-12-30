@@ -24,6 +24,9 @@ N_BINS = 10
 POLICY_PATH = "reports/policy.json"
 CALIBRATION_PLOT_PATH = "reports/calibration.png"
 
+N_BOOTSTRAP = 2000
+MODEL_PATH = "models/heloc_model.joblib"
+TEST_METRICS_PATH = "reports/test_metrics.json"
 
 DEFAULT_XGB_PARAMS = {"n_estimators": 300, "max_depth": 3, "learning_rate": 0.05}
 

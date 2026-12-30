@@ -1,0 +1,18 @@
+{
+  "auc": 0.8087,
+  "auc_95_interval": [
+    0.7887,
+    0.8272
+  ],
+  "auc_logistic": 0.8087,
+  "brier": 0.1777,
+  "approval_rate": 0.4972,
+  "default_rate_everyone": 0.5205,
+  "default_rate_model": 0.28,
+  "default_rate_bureau_score": 0.3096,
+  "default_gap": 0.0295,
+  "default_gap_95_interval": [
+    0.0115,
+    0.0472
+  ]
+}
