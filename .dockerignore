@@ -1,0 +1,9 @@
+# Everything is left out, except the lines that start with "!".
+*
+!requirements.txt
+!pyproject.toml
+!src/
+!models/heloc_model.joblib
+!reports/policy.json
+**/__pycache__/
+**/*.egg-info/

@@ -42,3 +42,31 @@ jobs:
 
       - name: Run the tests
         run: python -m pytest
+
+
+
+  docker:
+    # Build the image only when the tests have passed.
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the image
+        run: docker build -t heloc-api .
+
+      # -d: run in the background, so that the next step can start.
+      - name: Start the container
+        run: docker run -d --name api -p 8000:8000 heloc-api
+
+      # The API needs a few seconds to start, so curl tries again until it answers.
+      # --fail makes the step fail when the answer is an error.
+      - name: Ask the API if it is healthy
+        run: >
+          curl --fail --silent --retry 10 --retry-delay 2 --retry-all-errors
+          http://localhost:8000/health
+
+      # If something went wrong, print what the API said.
+      - name: Show the logs
+        if: failure()
+        run: docker logs api
